@@ -1,0 +1,1072 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>HemoShield Core — Physiological Liveness &amp; Forensic Workstation</title>
+<meta content="Subcutaneous physiological liveness interrogation workstation. Real-time rPPG microvascular extraction, generative AI deepfake detection, and optical challenge." name="description">
+<!-- Fonts: Minimalist system font stack + JetBrains Mono for telemetry -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..600,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            night: "#0a0a0c",
+            "night-deep": "#060607",
+            "surface-dim": "#111113",
+            surface: "#17171a",
+            "surface-elevated": "#1e1e22",
+            "surface-hover": "#26262b",
+            hairline: "rgba(255, 255, 255, 0.08)",
+            "hairline-subtle": "rgba(255, 255, 255, 0.04)",
+            accent: "#10b981", // Refined surgical emerald indicator
+            "accent-pulse": "#34d399",
+            alert: "#ef4444",
+            caution: "#f59e0b",
+          },
+          fontFamily: {
+            sans: [
+              "-apple-system",
+              "BlinkMacSystemFont",
+              '"SF Pro Display"',
+              '"Segoe UI"',
+              "Roboto",
+              "Helvetica",
+              "Arial",
+              "sans-serif"
+            ],
+            mono: ['"JetBrains Mono"', '"SF Mono"', "Menlo", "Consolas", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #26262b;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .custom-grid-bg {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    }
+    @keyframes scan-beam {
+      0% { top: 6%; opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.6; }
+      100% { top: 94%; opacity: 0; }
+    }
+    .scan-beam-anim {
+      animation: scan-beam 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.04); }
+    }
+    .status-pulse {
+      animation: pulse-subtle 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-night text-zinc-200 font-sans min-h-screen flex flex-col antialiased selection:bg-white/10 selection:text-white">
+<!-- LUMA CHALLENGE SCREEN FLASH OVERLAY -->
+<div class="fixed inset-0 bg-white opacity-0 pointer-events-none z-[100] transition-opacity duration-150" id="luma-challenge-flash"></div>
+<!-- FORENSIC AUDIT CERTIFICATE MODAL -->
+<div class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md hidden opacity-0 transition-opacity duration-200" id="cert-modal">
+<div class="relative w-full max-w-xl bg-[#141417] border border-white/10 rounded-xl p-6 shadow-2xl flex flex-col gap-5 text-zinc-200">
+<div class="flex items-center justify-between pb-3.5 border-b border-white/10">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-zinc-300 text-xl">verified</span>
+<div>
+<h2 class="font-sans font-medium text-sm text-white tracking-normal">Forensic Attestation Certificate</h2>
+<p class="text-xs text-zinc-400">Zero-retention ephemeral memory attestation</p>
+</div>
+</div>
+<button class="text-zinc-400 hover:text-white transition-colors p-1 rounded-md hover:bg-white/5" id="close-cert-btn">
+<span class="material-symbols-outlined text-base">close</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-3 text-xs bg-black/40 p-4 rounded-lg border border-white/5">
+<div>
+<span class="text-zinc-500 block text-[11px] mb-0.5">Certificate Identifier</span>
+<span class="text-zinc-200 font-mono text-xs" id="modal-cert-uid">HS-CERT-202505-99217</span>
+</div>
+<div>
+<span class="text-zinc-500 block text-[11px] mb-0.5">UTC Timestamp</span>
+<span class="text-zinc-300 font-mono text-xs" id="modal-timestamp">2025-05-18T14:32:09.112Z</span>
+</div>
+<div class="col-span-2 pt-1">
+<span class="text-zinc-500 block text-[11px] mb-0.5">Cryptographic Digest</span>
+<span class="text-zinc-400 break-all font-mono text-[11px]">sha256:7f8a90bc41d2e99a8b12f6cd035e4128f731c201889ca27f6b9c927fec04</span>
+</div>
+<div class="pt-1">
+<span class="text-zinc-500 block text-[11px] mb-0.5">Engine Protocol</span>
+<span class="text-zinc-300 text-xs">POS-CHROM v2.4 + DeepSynthetics v4</span>
+</div>
+<div class="pt-1">
+<span class="text-zinc-500 block text-[11px] mb-0.5">Forensic Classification</span>
+<span class="text-white font-medium text-xs flex items-center gap-1.5" id="modal-verdict-text">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified Biological Human (98.4%)
+</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 text-xs text-zinc-400 leading-relaxed font-sans bg-white/[0.02] p-4 rounded-lg border border-white/5">
+<p><strong class="text-zinc-200 font-medium">Subsurface Microvascular Assessment:</strong> Cross-correlation photoplethysmography validated across forehead and bilateral malar zones (<span class="font-mono text-zinc-300">r = 0.984</span>). Aortic elasticity consistent with physiological cardiac dynamics.</p>
+<p><strong class="text-zinc-200 font-medium">Synthetic Artifact Evaluation:</strong> No periodic high-frequency Fourier lattice artifacts detected. Dermal reflectance profile aligns with 3D stereoscopic illumination (<span class="font-mono text-zinc-300">42ms</span> vascular backscatter phase).</p>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-white/10">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-pulse"></span>
+<span class="text-xs text-zinc-400">Hardware enclave sealed</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3.5 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-xs font-medium transition-colors border border-white/10 flex items-center gap-1.5" id="copy-cert-btn">
+<span class="material-symbols-outlined text-sm">content_copy</span> Copy Hash
+</button>
+<button class="px-3.5 py-1.5 rounded-md bg-white hover:bg-zinc-200 text-black text-xs font-medium transition-colors shadow-sm" onclick="window.print()">
+Export PDF Dossier
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ============================================================== -->
+<!-- 1. TOP BAR / WORKSTATION HEADER                                -->
+<!-- ============================================================== -->
+<header class="w-full bg-[#0d0d0f]/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+<div class="w-full px-4 lg:px-6 py-2.5 flex items-center justify-between">
+<!-- Left: Logo & Core Brand -->
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="flex items-center gap-2">
+
+<span class="font-medium tracking-tight text-white text-xl">HemoShield</span>
+
+</div>
+</a>
+<div class="hidden xl:block h-3.5 w-px bg-white/10"></div>
+<!-- Telemetry Indicators -->
+<div class="hidden sm:flex items-center gap-3 text-xs">
+<div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/10">
+
+
+</div>
+<div class="flex items-center gap-1.5 text-zinc-400 text-xs">
+
+
+</div>
+<div class="flex items-center gap-1 text-zinc-400 text-xs font-mono">
+
+
+</div>
+</div>
+</div>
+<!-- Right: RAM Privacy Nonce & Controls -->
+<div class="flex items-center gap-3 text-xs text-zinc-400">
+
+<div class="w-1.5 h-1.5 rounded-full bg-white/30"></div>
+</div>
+</div>
+</header>
+<!-- ============================================================== -->
+<!-- 2. MAIN WORKSTATION TWO-COLUMN GRID                            -->
+<!-- ============================================================== -->
+<main class="w-full flex-1 max-w-[1780px] mx-auto p-4 sm:p-5 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 custom-grid-bg">
+<!-- ============================================================ -->
+<!-- LEFT COLUMN: CAMERA PERMISSION & LIVE VIEWPORT (lg:col-span-6)-->
+<!-- ============================================================ -->
+<section class="lg:col-span-6 flex flex-col gap-4">
+<!-- Live Person Viewport Card -->
+<div class="relative w-full rounded-xl overflow-hidden bg-[#121215] border border-white/10 shadow-lg flex flex-col">
+<!-- Viewport Top Status Strip -->
+<div class="w-full bg-[#161619] px-4 py-2 flex items-center justify-between text-xs border-b border-white/10">
+<div class="flex items-center gap-2.5">
+<div class="flex items-center gap-2">
+
+
+</div>
+
+<span class="text-zinc-400 text-xs" id="cam-mode-tag">Biometric Stream</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs text-zinc-400">FPS <span class="font-mono text-zinc-200 font-medium ml-1" id="cam-fps-val">59.8</span></span>
+</div>
+</div>
+<!-- Video Stage Area (16:11 Aspect Container) -->
+<div class="relative w-full aspect-[16/11] bg-black flex items-center justify-center overflow-hidden" id="viewport-stage">
+<!-- Realistic Front-Facing Subject Image -->
+<img alt="Subject front webcam capture" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 select-none pointer-events-none" id="subject-image-feed" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEklBrDurOGIuJINRUW7rLOH_hEbaZ3hQQ2jALkoLb8DeySgowENdVPMPrE5MpaamlpSlqkf8KwYrRv9qAD8kUi679-5e7ntbbQDG2dkoY1B2Ba7l3VvUXs9mkUgS2X0fyLy-3tSJE_fvZa8jZeDHTChBLkBVkmZnPupKQWxG1IKAT5egf3VSf3DcuzI7IsXIPRR1bj4OKyBo1wFCJeaW-iiFYJM2f9GZaAuXfpu4">
+<!-- Live Webcam Video Element (Hidden until real camera enabled) -->
+<video autoplay="" class="absolute inset-0 w-full h-full object-cover transform -scale-x-100 hidden z-0" id="webcam-video" muted="" playsinline=""></video>
+<!-- Dynamic Biometric HUD & Mesh Canvas -->
+<canvas class="absolute inset-0 w-full h-full pointer-events-none z-10" height="416" id="hud-mesh-canvas" width="604"></canvas>
+<!-- Animated Sweeping Laser Scan Bar (Subtle Neutral Line) -->
+<div class="absolute left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent opacity-60 z-20 pointer-events-none scan-beam-anim" id="laser-sweep-bar"></div>
+<!-- HTML Precision ROI Target Markers Overlaid -->
+<div class="absolute inset-0 z-20 pointer-events-none" id="roi-overlays-container">
+<!-- Forehead ROI Target Brackets -->
+<div class="absolute border border-white/20 bg-black/40 rounded-lg px-2 py-1 flex flex-col justify-between transition-all duration-100 backdrop-blur-[2px]" id="roi-box-forehead" style="left: 242px; top: 105.664px; width: 120px; height: 48px;">
+<div class="flex items-center justify-between text-[10px] font-mono">
+<span class="text-zinc-300">F-ROI [120x48]</span>
+<span class="text-zinc-200" id="f-flux-val">+0.42%</span>
+</div>
+<div class="flex items-center justify-between text-[10px] text-zinc-400">
+<span>Vascular Bed</span>
+<span class="text-zinc-200 font-mono text-[10px]" id="f-roi-status">Coherent</span>
+</div>
+</div>
+<!-- Left Malar Cheek ROI -->
+<div class="absolute border border-white/20 bg-black/40 rounded-lg px-2 py-1 flex flex-col justify-between transition-all duration-100 backdrop-blur-[2px]" id="roi-box-lcheek" style="left: 212.144px; top: 188.032px; width: 78px; height: 68px;">
+<div class="flex items-center justify-between text-[10px] font-mono">
+<span class="text-zinc-300">LC-ROI</span>
+<span class="text-zinc-200" id="lc-flux-val">+0.38%</span>
+</div>
+<div class="flex items-center justify-between text-[10px] text-zinc-400">
+<span>Malar L</span>
+<span class="text-zinc-200 font-mono text-[10px]" id="lc-roi-status">Synced</span>
+</div>
+</div>
+<!-- Right Malar Cheek ROI -->
+<div class="absolute border border-white/20 bg-black/40 rounded-lg px-2 py-1 flex flex-col justify-between transition-all duration-100 backdrop-blur-[2px]" id="roi-box-rcheek" style="left: 313.856px; top: 188.032px; width: 78px; height: 68px;">
+<div class="flex items-center justify-between text-[10px] font-mono">
+<span class="text-zinc-300">RC-ROI</span>
+<span class="text-zinc-200" id="rc-flux-val">+0.37%</span>
+</div>
+<div class="flex items-center justify-between text-[10px] text-zinc-400">
+<span>Malar R</span>
+<span class="text-zinc-200 font-mono text-[10px]" id="rc-roi-status">Synced</span>
+</div>
+</div>
+</div>
+<!-- Camera Access Request Panel / Overlay (Dismissible/Toggleable) -->
+<div class="absolute inset-0 z-30 flex flex-col items-center justify-center p-6 bg-black/85 backdrop-blur-md text-center transition-opacity duration-300" id="camera-permission-modal">
+<div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-zinc-300 text-xl">videocam</span>
+</div>
+<h2 class="font-medium text-base text-white mb-1 tracking-tight">Camera Access Required</h2>
+<p class="text-xs text-zinc-400 max-w-sm mb-5 leading-relaxed">Optical frames are evaluated in ephemeral memory for subcutaneous hemodynamics and immediately purged.</p>
+<div class="flex items-center flex-wrap justify-center gap-2.5">
+<button class="px-4 py-2 rounded-lg bg-white hover:bg-zinc-200 text-black font-medium text-xs tracking-normal flex items-center gap-2 transition-colors shadow-sm" id="btn-request-cam-access">
+<span class="material-symbols-outlined text-base">videocam</span> Enable Camera Access
+</button>
+<button class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-xs transition-colors flex items-center gap-1.5 border border-white/10" id="btn-toggle-demo-stream">
+<span class="material-symbols-outlined text-base">visibility</span> Use Demo Stream
+</button>
+</div>
+</div>
+</div>
+<!-- Telemetry Under Camera Viewport -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 bg-[#0f0f12] text-xs border-t border-white/10">
+<div class="bg-white/[0.02] rounded-lg p-2 flex flex-col border border-white/5">
+<span class="text-[11px] text-zinc-400">Face Coordinates</span>
+<span class="text-zinc-200 font-mono text-xs mt-0.5" id="tel-mesh-status">468 pts locked</span>
+</div>
+<div class="bg-white/[0.02] rounded-lg p-2 flex flex-col border border-white/5">
+<span class="text-[11px] text-zinc-400">Tracking Stability</span>
+<span class="text-zinc-200 font-mono text-xs mt-0.5" id="tel-mesh-stability">99.6%</span>
+</div>
+<div class="bg-white/[0.02] rounded-lg p-2 flex flex-col border border-white/5">
+<span class="text-[11px] text-zinc-400">Ambient Illuminance</span>
+<span class="text-zinc-200 font-mono text-xs mt-0.5" id="tel-mesh-lux">150 lm/m²</span>
+</div>
+<div class="bg-white/[0.02] rounded-lg p-2 flex flex-col border border-white/5">
+<span class="text-[11px] text-zinc-400">Orientation</span>
+<span class="text-zinc-200 font-mono text-xs mt-0.5" id="tel-mesh-pose">Optimal</span>
+</div>
+</div>
+<!-- Bottom Camera Controls Bar -->
+<div class="w-full bg-[#141417] p-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10">
+<div class="flex items-center gap-2 flex-wrap">
+<button class="px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors border border-white/10" id="btn-enable-cam">
+<span class="material-symbols-outlined text-sm text-zinc-400">videocam</span> Camera Source
+</button>
+<button class="px-3.5 py-1.5 rounded-md bg-white text-black text-xs font-medium hover:bg-zinc-200 transition-colors flex items-center gap-1 shadow-sm" id="btn-start-scan">
+<span class="material-symbols-outlined text-sm">play_arrow</span> Start Scan
+</button>
+<button class="px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-xs transition-colors flex items-center gap-1 border border-white/10" id="btn-stop-scan">
+<span class="material-symbols-outlined text-sm">pause</span> Pause
+</button>
+</div>
+<div>
+<button class="px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-xs flex items-center gap-1.5 transition-colors border border-white/10" id="btn-trigger-luma">
+<span class="material-symbols-outlined text-sm text-zinc-400">flash_on</span> Trigger Luma Probe
+</button>
+</div>
+</div>
+</div>
+<!-- Regional Signal Consistency Matrix -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Forehead ROI Card -->
+<div class="bg-[#121215] rounded-xl p-3 flex flex-col gap-2 border border-white/10">
+<div class="flex items-center justify-between">
+<span class="text-xs text-zinc-400 font-medium">Forehead (F-ROI)</span>
+
+</div>
+<div class="flex items-baseline justify-between text-xs">
+<span class="text-zinc-500">Peak Frequency:</span>
+<span class="text-zinc-200 font-mono" id="f-peak-hz">1.23 Hz</span>
+</div>
+<div class="w-full bg-black/40 rounded-full h-1 overflow-hidden border border-white/5">
+<div class="bg-zinc-300 h-full w-[98%] rounded-full transition-all duration-300" id="f-meter-bar"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+
+
+</div>
+</div>
+<!-- Left Cheek ROI Card -->
+<div class="bg-[#121215] rounded-xl p-3 flex flex-col gap-2 border border-white/10">
+<div class="flex items-center justify-between">
+<span class="text-xs text-zinc-400 font-medium">Left Malar (LC-ROI)</span>
+
+</div>
+<div class="flex items-baseline justify-between text-xs">
+<span class="text-zinc-500">Peak Frequency:</span>
+<span class="text-zinc-200 font-mono" id="lc-peak-hz">1.23 Hz</span>
+</div>
+<div class="w-full bg-black/40 rounded-full h-1 overflow-hidden border border-white/5">
+<div class="bg-zinc-300 h-full w-[95%] rounded-full transition-all duration-300" id="lc-meter-bar"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+
+
+</div>
+</div>
+<!-- Right Cheek ROI Card -->
+<div class="bg-[#121215] rounded-xl p-3 flex flex-col gap-2 border border-white/10">
+<div class="flex items-center justify-between">
+<span class="text-xs text-zinc-400 font-medium">Right Malar (RC-ROI)</span>
+
+</div>
+<div class="flex items-baseline justify-between text-xs">
+<span class="text-zinc-500">Peak Frequency:</span>
+<span class="text-zinc-200 font-mono" id="rc-peak-hz">1.23 Hz</span>
+</div>
+<div class="w-full bg-black/40 rounded-full h-1 overflow-hidden border border-white/5">
+<div class="bg-zinc-300 h-full w-[94%] rounded-full transition-all duration-300" id="rc-meter-bar"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+
+
+</div>
+</div>
+</div>
+<!-- Live Forensic Terminal Stream -->
+<div class="bg-[#121215] rounded-xl p-3.5 flex flex-col gap-2 border border-white/10">
+<div class="flex items-center justify-between pb-2 border-b border-white/10">
+<div class="flex items-center gap-2">
+
+<span class="text-xs text-zinc-200 font-medium">Forensic Telemetry Stream</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<button class="text-zinc-400 hover:text-white transition-colors text-[11px] px-2 py-0.5 rounded hover:bg-white/5" id="btn-clear-log">Clear</button>
+</div>
+</div>
+<div class="h-28 overflow-y-auto flex flex-col gap-1 font-mono text-[11px] text-zinc-400 pr-1 bg-black/40 rounded-lg p-2.5 border border-white/5" id="forensic-log-stream"><div class="flex items-start gap-1.5 leading-tight"><span class="text-zinc-500">[10:06:45.346]</span> <span class="text-zinc-400">[INFO]</span> <span>Audit log cleared.</span></div></div>
+</div>
+</section>
+<!-- ============================================================ -->
+<!-- RIGHT COLUMN: AI DEEPFAKE DETECTION & TELEMETRY (lg:col-span-6)-->
+<!-- ============================================================ -->
+<section class="lg:col-span-6 flex flex-col gap-4">
+<!-- ========================================================== -->
+<!-- PROMINENT AI-GENERATION / DEEPFAKE RISK METER CARD        -->
+<!-- ========================================================== -->
+<div class="bg-[#121215] border border-white/10 rounded-xl p-5 shadow-lg flex flex-col gap-4 relative overflow-hidden transition-all duration-300" id="deepfake-risk-card">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<div class="flex items-center gap-2.5">
+
+<div>
+<h3 class="font-medium text-sm text-white tracking-normal">Synthetic &amp; Liveness Analysis Engine</h3>
+
+</div>
+</div>
+
+</div>
+<!-- Risk Score & Circular Gauge -->
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-black/40 p-4 rounded-lg border border-white/5">
+<!-- Circular / Radial Probability Gauge -->
+<div class="sm:col-span-7 flex items-center gap-4">
+<div class="relative w-28 h-28 shrink-0 flex items-center justify-center"><svg class="w-full h-full -rotate-90" viewBox="0 0 100 100"><circle cx="50" cy="50" fill="none" r="42" stroke="rgba(255, 255, 255, 0.08)" stroke-width="6"></circle><circle class="transition-all duration-500" cx="50" cy="50" fill="none" id="ai-score-arc" r="42" stroke="#ffffff" stroke-dasharray="263.89" stroke-dashoffset="259.67" stroke-linecap="round" stroke-width="6"></circle></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="font-mono font-medium text-xl text-white" id="ai-score-pct">1.6%</span><span class="text-xs text-zinc-400 font-sans tracking-wide">Risk</span></div></div>
+<div class="flex flex-col gap-0.5">
+<span class="text-[11px] text-zinc-400">Synthetic Probability</span>
+<span class="text-xs font-medium text-zinc-200" id="risk-score-sublabel">No generative artifacts detected</span>
+
+<div class="w-36 bg-white/10 rounded-full h-1 overflow-hidden mt-1.5">
+<div class="bg-white h-full rounded-full transition-all duration-500" id="ai-score-bar" style="width: 1.6%"></div>
+</div>
+</div>
+</div>
+<!-- Quick Metric Pillars -->
+<div class="sm:col-span-5 grid grid-cols-2 gap-3 border-t sm:border-t-0 sm:border-l border-white/10 sm:pl-4 pt-3 sm:pt-0">
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Diffusion Delta</span>
+<span class="text-xs font-mono text-zinc-200 mt-0.5" id="metric-diffusion-stat">0.02 (Nominal)</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Microvascular</span>
+<span class="text-xs font-mono text-zinc-200 mt-0.5" id="metric-microvascular-stat">Coherent</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Corneal Specular</span>
+<span class="text-xs font-mono text-zinc-200 mt-0.5" id="metric-corneal-stat">96.2% Match</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Boundary Warp</span>
+<span class="text-xs font-mono text-zinc-200 mt-0.5" id="metric-warp-stat">0.02 (Stable)</span>
+</div>
+</div>
+</div>
+
+</div>
+<!-- ========================================================== -->
+<!-- A. GENERATIVE AI ARTIFACT INDICATORS CARD                 -->
+<!-- ========================================================== -->
+<div class="bg-[#121215] rounded-xl p-4 border border-white/10 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+
+<h4 class="font-medium text-xs text-zinc-200">Generative AI Discontinuity Indicators</h4>
+</div>
+
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+<!-- Indicator 1: Dermal Texture -->
+<div class="bg-black/30 p-3 rounded-lg border border-white/5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-zinc-300">Dermal Texture Profile</span>
+<span class="font-mono text-zinc-300 text-xs" id="ind-dermal-pct">0.8%</span>
+</div>
+<div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+<div class="bg-zinc-300 h-full w-[4%] rounded-full transition-all duration-300" id="ind-dermal-bar"></div>
+</div>
+
+</div>
+<!-- Indicator 2: FFT Fourier Spectrum -->
+<div class="bg-black/30 p-3 rounded-lg border border-white/5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-zinc-300">Fourier Spectrum (FFT)</span>
+<span class="font-mono text-zinc-300 text-xs" id="ind-fft-pct">0.3%</span>
+</div>
+<div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+<div class="bg-zinc-300 h-full w-[3%] rounded-full transition-all duration-300" id="ind-fft-bar"></div>
+</div>
+
+</div>
+<!-- Indicator 3: Eye Corneal Reflection -->
+<div class="bg-black/30 p-3 rounded-lg border border-white/5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-zinc-300">Corneal Symmetry</span>
+<span class="font-mono text-zinc-300 text-xs" id="ind-eye-pct">96.2%</span>
+</div>
+<div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+<div class="bg-zinc-300 h-full w-[96%] rounded-full transition-all duration-300" id="ind-eye-bar"></div>
+</div>
+
+</div>
+<!-- Indicator 4: Blending & Edge Warping -->
+<div class="bg-black/30 p-3 rounded-lg border border-white/5 flex flex-col gap-1.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-zinc-300">Warping &amp; Boundary Blend</span>
+<span class="font-mono text-zinc-300 text-xs" id="ind-warp-pct">0.02</span>
+</div>
+<div class="w-full bg-white/10 rounded-full h-1 overflow-hidden">
+<div class="bg-zinc-300 h-full w-[2%] rounded-full transition-all duration-300" id="ind-warp-bar"></div>
+</div>
+
+</div>
+</div>
+</div>
+<!-- ========================================================== -->
+<!-- B. PHYSIOLOGICAL rPPG HEMODYNAMIC LIVENESS CARD           -->
+<!-- ========================================================== -->
+<div class="bg-[#121215] rounded-xl p-4 border border-white/10 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+
+<h4 class="font-medium text-xs text-zinc-200">Physiological rPPG Hemodynamic Liveness</h4>
+</div>
+
+</div>
+<!-- Metric Row -->
+<div class="grid grid-cols-3 gap-2.5 py-2.5 px-3 bg-black/40 rounded-lg border border-white/5 text-xs">
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Heart Rate</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-mono font-medium text-xl text-white" id="metric-pulse-val">74</span>
+<span class="text-[11px] text-zinc-400">BPM</span>
+</div>
+
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Signal SNR</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-mono font-medium text-xl text-white" id="metric-snr-val">+14.8</span>
+<span class="text-[11px] text-zinc-400">dB</span>
+</div>
+
+</div>
+<div class="flex flex-col">
+<span class="text-[11px] text-zinc-400">Bilateral ROI Sync</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-mono font-medium text-xl text-white" id="metric-roi-sync-val">98.4%</span>
+</div>
+
+</div>
+</div>
+<!-- Oscilloscope Canvas for Systolic Peak + Dicrotic Notch -->
+<div class="relative w-full h-24 bg-black/50 rounded-lg overflow-hidden border border-white/5">
+<canvas class="w-full h-full block" height="94" id="canvas-cardiac-pulse" width="571"></canvas>
+<div class="absolute right-2.5 top-1.5 text-[10px] font-mono text-zinc-400">DICROTIC NOTCH: COHERENT</div>
+<div class="absolute left-2.5 bottom-1.5 text-[10px] font-mono text-zinc-500">WINDOW: <span id="waveform-timer-val">18.9s</span></div>
+</div>
+<div class="grid grid-cols-3 gap-2 text-[11px] text-zinc-400 font-mono pt-1 border-t border-white/5">
+<div>Dominant: <strong class="text-zinc-200 font-normal" id="dom-freq-val">1.23 Hz</strong></div>
+<div>Harmonic: <strong class="text-zinc-300 font-normal">2.46 Hz (2nd)</strong></div>
+<div>Status: <strong class="text-zinc-200 font-normal" id="pulse-lock-status">Phase Locked</strong></div>
+</div>
+</div>
+<!-- ========================================================== -->
+<!-- C. MULTI-SPECTRAL COLOR ABSORPTION CARD                   -->
+<!-- ========================================================== -->
+<div class="bg-[#121215] rounded-xl p-4 border border-white/10 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2"><h4 class="font-medium text-xs text-zinc-200 uppercase tracking-wider">Multi-Spectral Color Absorption</h4></div>
+
+</div>
+<div class="relative w-full h-16 bg-black/50 rounded-lg overflow-hidden border border-white/5"><canvas class="w-full h-full block" id="canvas-rgb-spectrum" width="571" height="64"></canvas><div class="absolute left-2.5 top-1.5 flex items-center gap-2"></div></div>
+<div class="flex items-center justify-between text-[11px] text-zinc-400">
+<span>Oxyhemoglobin Prominence: <strong class="text-zinc-200 font-mono font-normal" id="hemoglobin-ratio-val">+3.8x (Physiological)</strong></span>
+<span>Raw AC/DC: <span class="text-zinc-200 font-mono" id="acdc-ratio-val">0.014</span></span>
+</div>
+</div>
+<!-- ========================================================== -->
+<!-- D. FINAL VERIFICATION ACTION / CERTIFICATE CARD           -->
+<!-- ========================================================== -->
+
+</section>
+</main>
+<!-- ============================================================== -->
+<!-- FORENSIC INTERACTIVITY & REAL-TIME HARDWARE/SIM ENGINE SCRIPT -->
+<!-- ============================================================== -->
+<script>
+    (function () {
+      // DOM Elements
+      const webcamVideo = document.getElementById('webcam-video');
+      const subjectImg = document.getElementById('subject-image-feed');
+      const hudCanvas = document.getElementById('hud-mesh-canvas');
+      const hudCtx = hudCanvas.getContext('2d');
+      const cardiacCanvas = document.getElementById('canvas-cardiac-pulse');
+      const cardiacCtx = cardiacCanvas.getContext('2d');
+      const rgbCanvas = document.getElementById('canvas-rgb-spectrum');
+      const rgbCtx = rgbCanvas.getContext('2d');
+      
+      const logStream = document.getElementById('forensic-log-stream');
+      const lumaFlash = document.getElementById('luma-challenge-flash');
+      const permissionModal = document.getElementById('camera-permission-modal');
+      const certModal = document.getElementById('cert-modal');
+      const laserSweep = document.getElementById('laser-sweep-bar');
+
+      // Buttons
+      const btnRequestCam = document.getElementById('btn-request-cam-access');
+      const btnToggleDemo = document.getElementById('btn-toggle-demo-stream');
+      const btnEnableCam = document.getElementById('btn-enable-cam');
+      const btnStartScan = document.getElementById('btn-start-scan');
+      const btnStopScan = document.getElementById('btn-stop-scan');
+      const btnTriggerLuma = document.getElementById('btn-trigger-luma');
+      const btnClearLog = document.getElementById('btn-clear-log');
+      const btnGenerateCert = document.getElementById('btn-generate-cert');
+      const btnExportAudit = document.getElementById('btn-export-audit');
+      const closeCertBtn = document.getElementById('close-cert-btn');
+      const copyCertBtn = document.getElementById('copy-cert-btn');
+
+      // Telemetry & Deepfake Risk Elements
+      const deepfakeRiskCard = document.getElementById('deepfake-risk-card');
+      const verdictDot = document.getElementById('verdict-dot');
+      const verdictBadge = document.getElementById('verdict-badge');
+      const aiScorePct = document.getElementById('ai-score-pct');
+      const aiScoreStatus = document.getElementById('ai-score-status');
+      const aiScoreBar = document.getElementById('ai-score-bar');
+      const aiScoreArc = document.getElementById('ai-score-arc');
+      const riskScoreSublabel = document.getElementById('risk-score-sublabel');
+      const verdictSummaryText = document.getElementById('verdict-summary-text');
+      const headerStatus = document.getElementById('header-status-indicator');
+
+      // Artifact Indicators
+      const indDermalPct = document.getElementById('ind-dermal-pct');
+      const indDermalBar = document.getElementById('ind-dermal-bar');
+
+      const indFftPct = document.getElementById('ind-fft-pct');
+      const indFftBar = document.getElementById('ind-fft-bar');
+
+      const indEyePct = document.getElementById('ind-eye-pct');
+      const indEyeBar = document.getElementById('ind-eye-bar');
+
+      const indWarpPct = document.getElementById('ind-warp-pct');
+      const indWarpBar = document.getElementById('ind-warp-bar');
+
+      // Metric Pillars
+      const metricDiffusionStat = document.getElementById('metric-diffusion-stat');
+      const metricMicrovascularStat = document.getElementById('metric-microvascular-stat');
+      const metricCornealStat = document.getElementById('metric-corneal-stat');
+      const metricWarpStat = document.getElementById('metric-warp-stat');
+
+      // Cardiac Metrics
+      const metricPulseVal = document.getElementById('metric-pulse-val');
+      const metricPulseStatus = document.getElementById('metric-pulse-status');
+      const metricSnrVal = document.getElementById('metric-snr-val');
+      const metricRoiSyncVal = document.getElementById('metric-roi-sync-val');
+      const pulseLockStatus = document.getElementById('pulse-lock-status');
+      const waveformTimerVal = document.getElementById('waveform-timer-val');
+
+      // Multi-spectral
+      const hemoglobinRatioVal = document.getElementById('hemoglobin-ratio-val');
+
+      // ROI boxes
+      const roiF = document.getElementById('roi-box-forehead');
+      const roiLC = document.getElementById('roi-box-lcheek');
+      const roiRC = document.getElementById('roi-box-rcheek');
+
+      // State
+      let isScanning = true;
+      let streamMode = 'IMAGE_DEMO';
+      let activeScenario = 'genuine';
+      let currentFacing = 'user';
+      let mediaStream = null;
+      let startTime = performance.now();
+
+      // Buffer Histories for Canvas Visualizations
+      const PULSE_POINTS = 260;
+      const pulseHistory = new Array(PULSE_POINTS).fill(0);
+      const RGB_POINTS = 160;
+      const rgbHistory = {
+        r: new Array(RGB_POINTS).fill(0),
+        g: new Array(RGB_POINTS).fill(0),
+        b: new Array(RGB_POINTS).fill(0)
+      };
+
+      function updateGaugeArc(pct, strokeColor) {
+        if (!aiScoreArc) return;
+        const circumference = 263.89;
+        const offset = circumference - (pct / 100) * circumference;
+        aiScoreArc.style.strokeDashoffset = offset.toFixed(2);
+        aiScoreArc.setAttribute('stroke', strokeColor);
+      }
+
+      // Append Entry to Audit Log
+      function appendLog(level, message) {
+        const d = new Date();
+        const timeStr = d.toISOString().substring(11, 23);
+        const row = document.createElement('div');
+        row.className = 'flex items-start gap-1.5 leading-tight';
+
+        let badgeClass = 'text-zinc-400';
+        if (level === 'VERIFIED') badgeClass = 'text-zinc-200 font-medium';
+        else if (level === 'ALERT') badgeClass = 'text-alert font-medium';
+        else if (level === 'WARN') badgeClass = 'text-caution font-medium';
+        else if (level === 'INFO') badgeClass = 'text-zinc-400';
+
+        row.innerHTML = `<span class="text-zinc-500">[${timeStr}]</span> <span class="${badgeClass}">[${level}]</span> <span>${message}</span>`;
+        logStream.appendChild(row);
+        logStream.scrollTop = logStream.scrollHeight;
+      }
+
+      // Handle Resize for Canvases
+      function resizeCanvases() {
+        if (hudCanvas.parentElement) {
+          hudCanvas.width = hudCanvas.parentElement.clientWidth;
+          hudCanvas.height = hudCanvas.parentElement.clientHeight;
+        }
+        if (cardiacCanvas.parentElement) {
+          cardiacCanvas.width = cardiacCanvas.parentElement.clientWidth;
+          cardiacCanvas.height = cardiacCanvas.parentElement.clientHeight;
+        }
+        if (rgbCanvas.parentElement) {
+          rgbCanvas.width = rgbCanvas.parentElement.clientWidth;
+          rgbCanvas.height = rgbCanvas.parentElement.clientHeight;
+        }
+      }
+      window.addEventListener('resize', resizeCanvases);
+
+      // Camera Hardware Initialization
+      async function startCamera() {
+        try {
+          if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+          }
+          const constraints = {
+            video: {
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              facingMode: currentFacing
+            },
+            audio: false
+          };
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+          webcamVideo.srcObject = mediaStream;
+          webcamVideo.classList.remove('hidden');
+          subjectImg.classList.add('opacity-0');
+          permissionModal.classList.add('hidden');
+          streamMode = 'HARDWARE_CAM';
+          document.getElementById('cam-feed-name').textContent = 'OPTICAL FEED: HARDWARE_DEVICE';
+          document.getElementById('cam-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          appendLog('INFO', 'Physical optical hardware device active [1280x720@60FPS]');
+        } catch (err) {
+          console.warn('Camera failed or rejected, falling back to demo stream', err);
+          appendLog('WARN', 'Camera permission not granted. Reverting to reference frame.');
+          useDemoStream();
+        }
+      }
+
+      function useDemoStream() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        webcamVideo.classList.add('hidden');
+        subjectImg.classList.remove('opacity-0');
+        permissionModal.classList.add('hidden');
+        streamMode = 'IMAGE_DEMO';
+        document.getElementById('cam-feed-name').textContent = 'OPTICAL FEED: DEMO_STREAM';
+        document.getElementById('cam-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        appendLog('INFO', 'Loaded reference verification stream.');
+      }
+
+      // Draw MediaPipe Face Landmark Mesh & HUD Overlay
+      function renderHud(t) {
+        hudCtx.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
+        const w = hudCanvas.width;
+        const h = hudCanvas.height;
+        if (!w || !h) return;
+
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const r = Math.min(w, h) * 0.30;
+
+        // Bounding Face Box (Refined White Corner Brackets)
+        const boxW = r * 1.5;
+        const boxH = r * 2.1;
+        const bx = cx - boxW / 2;
+        const by = cy - boxH / 2;
+        const cLen = 14;
+
+        let bracketColor = activeScenario === 'deepfake' ? 'rgba(239, 68, 68, 0.6)' : 'rgba(255, 255, 255, 0.4)';
+
+        hudCtx.strokeStyle = bracketColor;
+        hudCtx.lineWidth = 1;
+
+        // Corners
+        hudCtx.beginPath();
+        hudCtx.moveTo(bx, by + cLen); hudCtx.lineTo(bx, by); hudCtx.lineTo(bx + cLen, by);
+        hudCtx.moveTo(bx + boxW - cLen, by); hudCtx.lineTo(bx + boxW, by); hudCtx.lineTo(bx + boxW, by + cLen);
+        hudCtx.moveTo(bx, by + boxH - cLen); hudCtx.lineTo(bx, by + boxH); hudCtx.lineTo(bx + cLen, by + boxH);
+        hudCtx.moveTo(bx + boxW - cLen, by + boxH); hudCtx.lineTo(bx + boxW, by + boxH); hudCtx.lineTo(bx + boxW, by + boxH - cLen);
+        hudCtx.stroke();
+
+        // 468-Mesh Key Facial Landmark Points (Ultra-fine monochrome dots)
+        const landmarkColor = activeScenario === 'deepfake' ? 'rgba(239, 68, 68, 0.7)' : 'rgba(255, 255, 255, 0.7)';
+        const keypoints = [
+          { x: cx - r * 0.32, y: cy - r * 0.12 },
+          { x: cx - r * 0.22, y: cy - r * 0.12 }, 
+          { x: cx - r * 0.42, y: cy - r * 0.12 }, 
+          { x: cx + r * 0.32, y: cy - r * 0.12 },
+          { x: cx + r * 0.22, y: cy - r * 0.12 }, 
+          { x: cx + r * 0.42, y: cy - r * 0.12 }, 
+          { x: cx, y: cy + r * 0.12 },
+          { x: cx - r * 0.12, y: cy + r * 0.16 },
+          { x: cx + r * 0.12, y: cy + r * 0.16 },
+          { x: cx, y: cy + r * 0.38 },
+          { x: cx - r * 0.24, y: cy + r * 0.38 },
+          { x: cx + r * 0.24, y: cy + r * 0.38 },
+          { x: cx - r * 0.45, y: cy + r * 0.14 },
+          { x: cx + r * 0.45, y: cy + r * 0.14 },
+          { x: cx, y: cy - r * 0.42 },
+          { x: cx - r * 0.24, y: cy - r * 0.44 },
+          { x: cx + r * 0.24, y: cy - r * 0.44 },
+          { x: cx, y: cy + r * 0.65 },
+        ];
+
+        hudCtx.fillStyle = landmarkColor;
+        keypoints.forEach((pt, idx) => {
+          hudCtx.beginPath();
+          hudCtx.arc(pt.x, pt.y, idx % 3 === 0 ? 1.6 : 1.1, 0, Math.PI * 2);
+          hudCtx.fill();
+        });
+
+        // Facial Contour Lines
+        hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        hudCtx.lineWidth = 1;
+        hudCtx.beginPath();
+        hudCtx.moveTo(cx - r * 0.42, cy - r * 0.12);
+        hudCtx.lineTo(cx, cy - r * 0.42);
+        hudCtx.lineTo(cx + r * 0.42, cy - r * 0.12);
+        hudCtx.lineTo(cx, cy + r * 0.12);
+        hudCtx.closePath();
+        hudCtx.stroke();
+
+        // Reposition ROI Boxes
+        const fBoxW = 120, fBoxH = 48;
+        roiF.style.left = `${cx - fBoxW / 2}px`;
+        roiF.style.top = `${cy - r * 0.62}px`;
+        roiF.style.width = `${fBoxW}px`;
+        roiF.style.height = `${fBoxH}px`;
+
+        const lcBoxW = 78, lcBoxH = 68;
+        roiLC.style.left = `${cx - r * 0.72}px`;
+        roiLC.style.top = `${cy + r * 0.04}px`;
+        roiLC.style.width = `${lcBoxW}px`;
+        roiLC.style.height = `${lcBoxH}px`;
+
+        const rcBoxW = 78, rcBoxH = 68;
+        roiRC.style.left = `${cx + r * 0.72 - rcBoxW}px`;
+        roiRC.style.top = `${cy + r * 0.04}px`;
+        roiRC.style.width = `${rcBoxW}px`;
+        roiRC.style.height = `${rcBoxH}px`;
+      }
+
+      // Draw Cardiac Pulse Oscilloscope (Single refined functional green trace)
+      function renderCardiacOscilloscope(t) {
+        cardiacCtx.clearRect(0, 0, cardiacCanvas.width, cardiacCanvas.height);
+        const w = cardiacCanvas.width;
+        const h = cardiacCanvas.height;
+
+        // Subtle dark grid
+        cardiacCtx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+        cardiacCtx.lineWidth = 1;
+        for (let x = 0; x < w; x += 36) {
+          cardiacCtx.beginPath();
+          cardiacCtx.moveTo(x, 0);
+          cardiacCtx.lineTo(x, h);
+          cardiacCtx.stroke();
+        }
+        for (let y = 0; y < h; y += 20) {
+          cardiacCtx.beginPath();
+          cardiacCtx.moveTo(0, y);
+          cardiacCtx.lineTo(w, y);
+          cardiacCtx.stroke();
+        }
+
+        let sample = 0;
+        if (isScanning) {
+          if (activeScenario === 'genuine') {
+            const freq = 1.23 * Math.PI * 2;
+            const systolic = Math.sin(t * freq);
+            const dicrotic = Math.sin(t * freq * 2 + 1.2) * 0.36;
+            sample = systolic + dicrotic;
+          } else {
+            sample = (Math.random() - 0.5) * 0.06;
+          }
+        }
+
+        pulseHistory.push(sample);
+        if (pulseHistory.length > PULSE_POINTS) pulseHistory.shift();
+
+        // Waveform Path: Pure functional emerald pulse
+        cardiacCtx.save();
+        cardiacCtx.beginPath();
+        cardiacCtx.strokeStyle = activeScenario === 'deepfake' ? '#ef4444' : '#10b981';
+        cardiacCtx.lineWidth = 1.6;
+
+        const step = w / (PULSE_POINTS - 1);
+        const midY = h * 0.52;
+        const amp = h * 0.36;
+
+        for (let i = 0; i < pulseHistory.length; i++) {
+          const px = i * step;
+          const py = midY - pulseHistory[i] * amp;
+          if (i === 0) cardiacCtx.moveTo(px, py);
+          else cardiacCtx.lineTo(px, py);
+        }
+        cardiacCtx.stroke();
+        cardiacCtx.restore();
+
+        // Tip marker
+        const lastX = (pulseHistory.length - 1) * step;
+        const lastY = midY - pulseHistory[pulseHistory.length - 1] * amp;
+        cardiacCtx.fillStyle = '#ffffff';
+        cardiacCtx.beginPath();
+        cardiacCtx.arc(lastX, lastY, 2, 0, Math.PI * 2);
+        cardiacCtx.fill();
+      }
+
+      // Draw Multi-Channel RGB Skin Reflectance (Refined neutral monochrome waves)
+      function renderRgbSpectrum(t) {
+        rgbCtx.clearRect(0, 0, rgbCanvas.width, rgbCanvas.height);
+        const w = rgbCanvas.width;
+        const h = rgbCanvas.height;
+
+        let r = 0, g = 0, b = 0;
+        if (isScanning) {
+          const speed = t * 7.5;
+          if (activeScenario === 'genuine') {
+            g = Math.sin(speed) * 0.65;
+            r = Math.sin(speed - 0.35) * 0.42;
+            b = Math.sin(speed - 0.7) * 0.22;
+          } else {
+            g = (Math.random() - 0.5) * 0.05;
+            r = (Math.random() - 0.5) * 0.05;
+            b = (Math.random() - 0.5) * 0.05;
+          }
+        }
+
+        rgbHistory.r.push(r);
+        rgbHistory.g.push(g);
+        rgbHistory.b.push(b);
+
+        if (rgbHistory.r.length > RGB_POINTS) rgbHistory.r.shift();
+        if (rgbHistory.g.length > RGB_POINTS) rgbHistory.g.shift();
+        if (rgbHistory.b.length > RGB_POINTS) rgbHistory.b.shift();
+
+        const channels = [
+          { data: rgbHistory.r, color: 'rgba(255, 255, 255, 0.25)' },
+          { data: rgbHistory.b, color: 'rgba(255, 255, 255, 0.45)' },
+          { data: rgbHistory.g, color: 'rgba(255, 255, 255, 0.85)' }
+        ];
+
+        const step = w / (RGB_POINTS - 1);
+        const midY = h * 0.5;
+        const amp = h * 0.38;
+
+        channels.forEach(ch => {
+          rgbCtx.beginPath();
+          rgbCtx.strokeStyle = ch.color;
+          rgbCtx.lineWidth = 1.2;
+          for (let i = 0; i < ch.data.length; i++) {
+            const px = i * step;
+            const py = midY - ch.data[i] * amp;
+            if (i === 0) rgbCtx.moveTo(px, py);
+            else rgbCtx.lineTo(px, py);
+          }
+          rgbCtx.stroke();
+        });
+      }
+
+      // Master Loop
+      function mainLoop(timestamp) {
+        const t = (timestamp - startTime) / 1000.0;
+        
+        if (isScanning) {
+          const secs = (t % 60).toFixed(1);
+          waveformTimerVal.textContent = `${secs}s`;
+        }
+
+        renderHud(t);
+        renderCardiacOscilloscope(t);
+        renderRgbSpectrum(t);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Active Luma Illumination Flash Challenge
+      function executeLumaChallenge() {
+        appendLog('INFO', 'Active screen luma trigger engaged. Calibrating...');
+        lumaFlash.style.opacity = '0.9';
+        setTimeout(() => {
+          lumaFlash.style.opacity = '0';
+          setTimeout(() => {
+            if (activeScenario === 'genuine') {
+              appendLog('VERIFIED', 'Capillary delayed backscatter validated (+42ms, r=0.984).');
+            } else {
+              appendLog('ALERT', 'Luma Challenge FAILED: Backscatter latency missing.');
+            }
+          }, 180);
+        }, 120);
+      }
+
+      // Event Listeners
+      btnRequestCam.addEventListener('click', startCamera);
+      btnToggleDemo.addEventListener('click', useDemoStream);
+      btnEnableCam.addEventListener('click', startCamera);
+
+      btnStartScan.addEventListener('click', () => {
+        isScanning = true;
+        laserSweep.style.opacity = '0.6';
+        appendLog('INFO', 'Photoplethysmography interrogation cycle started.');
+      });
+
+      btnStopScan.addEventListener('click', () => {
+        isScanning = false;
+        laserSweep.style.opacity = '0';
+        appendLog('INFO', 'Interrogation cycle paused by operator.');
+      });
+
+      btnTriggerLuma.addEventListener('click', executeLumaChallenge);
+
+      btnClearLog.addEventListener('click', () => {
+        logStream.innerHTML = '';
+        appendLog('INFO', 'Audit log cleared.');
+      });
+
+      btnGenerateCert.addEventListener('click', () => {
+        document.getElementById('modal-timestamp').textContent = new Date().toISOString();
+        if (activeScenario === 'genuine') {
+          document.getElementById('modal-verdict-text').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified Biological Human (98.4%)';
+        } else {
+          document.getElementById('modal-verdict-text').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-alert"></span> Synthetic Deepfake Detected (98.4%)';
+        }
+        certModal.classList.remove('hidden');
+        setTimeout(() => certModal.classList.remove('opacity-0'), 10);
+      });
+
+      closeCertBtn.addEventListener('click', () => {
+        certModal.classList.add('opacity-0');
+        setTimeout(() => certModal.classList.add('hidden'), 200);
+      });
+
+      copyCertBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText('sha256:7f8a90bc41d2e99a8b12f6cd035e4128f731c201889ca27f6b9c927fec04');
+        copyCertBtn.innerHTML = '<span class="material-symbols-outlined text-sm">done</span> Copied';
+        setTimeout(() => {
+          copyCertBtn.innerHTML = '<span class="material-symbols-outlined text-sm">content_copy</span> Copy Hash';
+        }, 1600);
+      });
+
+      btnExportAudit.addEventListener('click', () => {
+        const payload = {
+          auditEngine: 'HemoShield Core v2.4 + DeepSynthetics v4',
+          session: '#HMS-8842-VX9',
+          timestamp: new Date().toISOString(),
+          scenario: activeScenario,
+          metrics: {
+            aiGenerationScore: aiScorePct.textContent,
+            heartRate: metricPulseVal.textContent,
+            snr: metricSnrVal.textContent,
+            roiSync: metricRoiSyncVal.textContent,
+            attestationHash: 'sha256:7f8a90bc41d2e99a8b12f6cd035e4128f731c201889ca27f6b9c927fec04'
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hemoshield-forensic-audit-${Date.now()}.json`;
+        a.click();
+        appendLog('INFO', 'Session log JSON exported.');
+      });
+
+      // Boot Engine
+      resizeCanvases();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+
+
+</body></html>

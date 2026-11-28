@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-lg border border-white/10 shadow-sm;
+    background-color: #121215;
+  }
+  .panel-inset {
+    @apply rounded-lg border border-white/5 bg-black/40;
+  }
+  .btn-ghost {
+    @apply rounded border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-white/10 hover:text-white;
+  }
+  .btn-primary {
+    @apply rounded bg-white px-3.5 py-1.5 text-xs font-medium text-black shadow-sm transition hover:bg-zinc-200;
+  }
+}
+
+.workstation-grid {
+  background-size: 40px 40px;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+}
+
+.scan-beam {
+  animation: scan-beam 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes scan-beam {
+  0% {
+    top: 6%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.5;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+.scanlines {
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.15) 3px);
+}
+
+.flash-wash {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  transition: background 150ms linear;
+}
+.flash-wash.cyan {
+  background: rgba(255, 255, 255, 0.88);
+}
+.flash-wash.amber {
+  background: rgba(204, 255, 0, 0.35);
+}
+.flash-wash span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 12px Inter, sans-serif;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(10, 10, 12, 0.75);
+}
+
+.hud-corners::before,
+.hud-corners::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-style: solid;
+  z-index: 15;
+}
+.hud-corners::before {
+  top: 12px;
+  left: 12px;
+  border-width: 1px 0 0 1px;
+}
+.hud-corners::after {
+  top: 12px;
+  right: 12px;
+  border-width: 1px 1px 0 0;
+}
+.hud-corners .hud-bl,
+.hud-corners .hud-br {
+  pointer-events: none;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-style: solid;
+  z-index: 15;
+}
+.hud-corners .hud-bl {
+  bottom: 12px;
+  left: 12px;
+  border-width: 0 0 1px 1px;
+}
+.hud-corners .hud-br {
+  bottom: 12px;
+  right: 12px;
+  border-width: 0 1px 1px 0;
+}
+
+.status-pulse {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bpmbeat {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  18% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
