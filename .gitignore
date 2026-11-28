@@ -11,3 +11,4 @@ backend/uploads/*
 .DS_Store
 .env
 *.log
+external/

@@ -22,7 +22,9 @@ except ImportError:
 from policies import get_policy
 from pipeline import Registry
 from session import SessionAudit
+from security_api import router as security_router
 from verify_api import _sessions, router as verify_router
+from voice_model_init import ensure_production_voice_model
 
 log = logging.getLogger("hemoshield")
 UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"
@@ -37,7 +39,16 @@ if _limiter:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(verify_router)
+app.include_router(security_router)
 registry = Registry()
+
+
+@app.on_event("startup")
+def _startup_voice_model():
+    try:
+        ensure_production_voice_model()
+    except Exception:
+        log.exception("voice_model_init_failed")
 
 
 def _resolve_source(raw: str | None):
@@ -54,7 +65,11 @@ def _resolve_source(raw: str | None):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "hemoshield"}
+    return {
+        "ok": True,
+        "service": "hemoshield",
+        "modules": ["liveness", "voice_guard", "threat_lens"],
+    }
 
 
 @app.get("/demo/scenarios")

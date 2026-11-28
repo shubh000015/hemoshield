@@ -78,10 +78,18 @@ export default function LandingPage() {
             and blood absorption through remote photoplethysmography (rPPG), combined with presentation-attack detection and
             active challenges, to authenticate true human presence.
           </p>
-          <Link to="/verify" className="landing-cta-primary">
-            <span>Start scanning</span>
-            <ArrowRight size={15} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/verify" className="landing-cta-primary">
+              <span>Start scanning</span>
+              <ArrowRight size={15} />
+            </Link>
+            <Link to="/voice" className="text-[13px] font-medium text-[#c9d4b8] hover:text-[#f0e5c8]">
+              VoiceGuard
+            </Link>
+            <Link to="/threat" className="text-[13px] font-medium text-[#c9d4b8] hover:text-[#f0e5c8]">
+              Threat Lens
+            </Link>
+          </div>
         </section>
 
         <aside className="landing-hero-right">

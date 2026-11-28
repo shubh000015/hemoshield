@@ -13,6 +13,7 @@ import EvidencePanel from "./components/EvidencePanel.jsx";
 import PolicySelector from "./components/PolicySelector.jsx";
 import DemoPanel from "./components/DemoPanel.jsx";
 import PoseChallenge from "./components/PoseChallenge.jsx";
+import ModuleNav from "./components/ModuleNav.jsx";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -70,6 +71,7 @@ export default function VerifyApp() {
         </div>
       ) : null}
       <WorkstationHeader connected={connected} policy={policy} sessionId={data.session_id} verdict={data.verdict} />
+      <ModuleNav />
       <main className="workstation-grid mx-auto grid min-h-0 w-full max-w-[1780px] flex-1 grid-cols-1 gap-5 overflow-hidden p-4 sm:p-5 lg:grid-cols-12 lg:p-6">
         <div className="flex min-h-0 flex-col overflow-auto lg:col-span-6">
           <VideoPanel
