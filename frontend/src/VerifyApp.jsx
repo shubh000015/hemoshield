@@ -64,7 +64,7 @@ export default function VerifyApp() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-night">
+    <div className="flex min-h-screen flex-col bg-night text-paper">
       {flash ? (
         <div className={`flash-wash ${flash}`}>
           <span>Face the screen · luma probe</span>
@@ -72,7 +72,7 @@ export default function VerifyApp() {
       ) : null}
       <WorkstationHeader connected={connected} policy={policy} sessionId={data.session_id} verdict={data.verdict} />
       <ModuleNav />
-      <main className="workstation-grid mx-auto grid min-h-0 w-full max-w-[1780px] flex-1 grid-cols-1 gap-5 overflow-hidden p-4 sm:p-5 lg:grid-cols-12 lg:p-6">
+      <main className="workstation-grid mx-auto grid w-full max-w-[1780px] flex-1 grid-cols-1 gap-5 p-4 sm:p-5 lg:min-h-0 lg:grid-cols-12 lg:overflow-hidden lg:p-6">
         <div className="flex min-h-0 flex-col overflow-auto lg:col-span-6">
           <VideoPanel
             data={data}

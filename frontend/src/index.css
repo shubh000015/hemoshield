@@ -9,27 +9,54 @@
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 @layer components {
   .panel {
-    @apply rounded-lg border border-white/10 shadow-sm;
-    background-color: #121215;
+    @apply rounded-xl border shadow-sm;
+    background-color: rgb(20, 23, 18);
+    border-color: rgba(201, 212, 184, 0.15);
   }
   .panel-inset {
     @apply rounded-lg border border-white/5 bg-black/40;
   }
   .btn-ghost {
-    @apply rounded border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-white/10 hover:text-white;
+    @apply rounded-lg border border-dots/30 bg-card-subtle px-3 py-1.5 text-xs font-medium text-muted transition hover:border-tech/40 hover:text-paper;
   }
   .btn-primary {
-    @apply rounded bg-white px-3.5 py-1.5 text-xs font-medium text-black shadow-sm transition hover:bg-zinc-200;
+    @apply rounded-full border border-ink/10 px-6 py-2.5 text-[13px] font-medium shadow-sm transition active:scale-[0.98];
+    background-color: #f0e5c8;
+    color: #111111;
+  }
+  .btn-primary:hover {
+    background-color: #e2d6b3;
+  }
+  .brand-serif {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-weight: 400;
+  }
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    display: inline-block;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    vertical-align: middle;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
   }
 }
 

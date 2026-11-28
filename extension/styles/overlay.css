@@ -1,0 +1,41 @@
+#hemoshield-call-banner,
+#hemoshield-shield-panel {
+  position: fixed;
+  z-index: 2147483646;
+  right: 16px;
+  max-width: 360px;
+  padding: 10px 12px;
+  font: 12px/1.45 ui-monospace, monospace;
+  color: #e8e8ea;
+  background: rgba(12, 12, 14, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+#hemoshield-call-banner {
+  top: 16px;
+}
+
+#hemoshield-shield-panel {
+  bottom: 16px;
+}
+
+.hemoshield-hidden {
+  display: none !important;
+}
+
+.hemoshield-caution {
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.hemoshield-alert {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(40, 12, 12, 0.94);
+}
+
+.hemoshield-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #a1a1aa;
+}

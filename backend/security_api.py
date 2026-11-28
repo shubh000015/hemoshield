@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import logging
 import time
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, UploadFile
 from fastapi.responses import JSONResponse
+
+log = logging.getLogger("hemoshield.security")
 
 from threat_lens import finalize_file_scan, scan_file_bytes, scan_qr_image, scan_url
 from voice_guard import AUDIO_EXT, analyze_voice_file
@@ -19,19 +22,43 @@ MAX_AUDIO_MB = 24
 MAX_FILE_MB = 32
 MAX_IMAGE_MB = 8
 
+MIME_EXT = {
+    "audio/webm": ".webm",
+    "audio/ogg": ".ogg",
+    "audio/wav": ".wav",
+    "audio/x-wav": ".wav",
+    "audio/mpeg": ".mp3",
+    "audio/mp4": ".m4a",
+    "audio/aac": ".aac",
+    "audio/flac": ".flac",
+}
+
 
 @router.post("/voice/analyze")
 async def voice_analyze(file: UploadFile = File(...)):
-    name = Path(file.filename or "").name
+    name = (file.filename or "recording.webm").strip() or "recording.webm"
     ext = Path(name).suffix.lower()
+    if not ext and file.content_type:
+        ext = MIME_EXT.get(file.content_type.split(";")[0].strip().lower(), "")
+        if ext:
+            name = f"{Path(name).stem or 'recording'}{ext}"
     if ext not in AUDIO_EXT:
-        return JSONResponse({"error": "unsupported_audio", "allowed": sorted(AUDIO_EXT)}, status_code=400)
+        return JSONResponse(
+            {"error": "unsupported_audio", "allowed": sorted(AUDIO_EXT), "filename": name, "content_type": file.content_type},
+            status_code=400,
+        )
     blob = await file.read()
+    if len(blob) < 800:
+        return JSONResponse({"error": "audio_too_short"}, status_code=400)
     if len(blob) > MAX_AUDIO_MB * 1024 * 1024:
         return JSONResponse({"error": "file_too_large"}, status_code=400)
-    dest = VOICE_DIR / f"{int(time.time())}_{name}"
+    dest = VOICE_DIR / f"{int(time.time())}_{Path(name).name}"
     dest.write_bytes(blob)
-    report = analyze_voice_file(dest)
+    try:
+        report = analyze_voice_file(dest)
+    except Exception as exc:
+        log.exception("voice_analyze_failed")
+        return JSONResponse({"error": "analysis_failed", "detail": str(exc)[:300]}, status_code=500)
     report["filename"] = name
     return report
 

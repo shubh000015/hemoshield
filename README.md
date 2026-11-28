@@ -24,6 +24,7 @@ Open **http://127.0.0.1:5173/**
 | `/verify` | Face liveness workstation |
 | `/voice` | VoiceGuard — upload or record audio |
 | `/threat` | Threat Lens — links, QR, files |
+| `extension/` | Browser extension — Meet/Zoom CallGuard + Transaction Shield + ScamSense |
 
 ## VoiceGuard model
 
@@ -43,6 +44,38 @@ cd backend
 ## Face models
 
 Place MediaPipe `face_landmarker.task` in `backend/models/` (gitignored). MiniFASNet `.pth` weights are included.
+
+## Browser extension
+
+See [`extension/README.md`](extension/README.md). Stack:
+
+| Feature | Approach |
+|---------|----------|
+| **CallGuard** (Meet/Zoom) | Samples remote `video` frames → backend **MiniFASNet V1/V2 ensemble** (live PAD) + **ONNX deepfake** scorer (same stack as `/verify`) |
+| **Transaction Shield** | Page DOM (card/IBAN/crypto fields, beneficiary language) + **TF‑IDF + RandomForest** (`transaction_shield_rf.joblib`) |
+| **ScamSense** | Regex pattern features (urgency, coercion, authority, manipulation) fused with **RandomForest** on TF‑IDF (`scamsense_rf.joblib`) |
+
+Retrain classifiers: `python backend/scripts/train_shield_models.py`
+
+## Threat Lens (multi-source)
+
+URL scans combine:
+
+| Layer | What it does |
+|-------|----------------|
+| **UrlHaus** (abuse.ch) | Known malware download URLs |
+| **Google Safe Browsing** | Industry phishing + malware blocklist (recommended) |
+| **PhishTank** | Community verified phishing URLs |
+| **Live page probe** | Redirect chain, password forms, title/brand mismatch |
+
+```powershell
+# backend/.env
+ABUSE_CH_AUTH_KEY=your_abuse_ch_key
+GOOGLE_SAFE_BROWSING_API_KEY=your_google_api_key   # Cloud Console → Safe Browsing API
+PHISHTANK_APP_KEY=your_phishtank_key                 # optional, https://phishtank.org/
+```
+
+Restart uvicorn after changing `.env`.
 
 ## API (dev proxy)
 

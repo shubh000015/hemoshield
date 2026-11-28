@@ -12,3 +12,4 @@ backend/uploads/*
 .env
 *.log
 external/
+_teammate_ui/

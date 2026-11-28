@@ -6,6 +6,13 @@ import logging
 import time
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent / ".env")
+except ImportError:
+    pass
+
 from fastapi import FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -22,8 +29,10 @@ except ImportError:
 from policies import get_policy
 from pipeline import Registry
 from session import SessionAudit
+from extension_api import router as extension_router
 from security_api import router as security_router
 from verify_api import _sessions, router as verify_router
+from shield_models_init import ensure_shield_models
 from voice_model_init import ensure_production_voice_model
 
 log = logging.getLogger("hemoshield")
@@ -40,6 +49,7 @@ if _limiter:
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.include_router(verify_router)
 app.include_router(security_router)
+app.include_router(extension_router)
 registry = Registry()
 
 
@@ -49,6 +59,10 @@ def _startup_voice_model():
         ensure_production_voice_model()
     except Exception:
         log.exception("voice_model_init_failed")
+    try:
+        ensure_shield_models()
+    except Exception:
+        log.exception("shield_models_init_failed")
 
 
 def _resolve_source(raw: str | None):
@@ -65,10 +79,17 @@ def _resolve_source(raw: str | None):
 
 @app.get("/health")
 def health():
+    from threat_lens import abuse_ch_intel_configured
+    from url_reputation import reputation_sources_configured
+
     return {
         "ok": True,
         "service": "hemoshield",
-        "modules": ["liveness", "voice_guard", "threat_lens"],
+        "modules": ["liveness", "voice_guard", "threat_lens", "browser_extension"],
+        "threat_intel": {
+            "abuse_ch": abuse_ch_intel_configured(),
+            "sources": reputation_sources_configured(),
+        },
     }
 
 

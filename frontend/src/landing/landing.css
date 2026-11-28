@@ -11,8 +11,14 @@
   background: var(--color-night);
   color: var(--color-paper);
   font-family: Inter, system-ui, sans-serif;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
+}
+
+.landing-hero-left,
+.landing-hero-left a {
+  user-select: auto;
+  touch-action: manipulation;
 }
 
 .landing-vignette {
@@ -167,14 +173,19 @@
 .landing-hero-left {
   position: absolute;
   left: clamp(24px, 4.5vw, 68px);
-  top: 50%;
-  transform: translateY(-50%);
-  max-width: 460px;
+  top: auto;
+  bottom: clamp(28px, 6vh, 64px);
+  max-width: 520px;
+  max-height: min(82vh, 720px);
+  overflow-y: auto;
   pointer-events: auto;
   opacity: 0;
+  transform: translateY(12px);
   transition:
     opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 168, 163, 0.35) transparent;
 }
 
 .landing-hero-right {
@@ -193,6 +204,7 @@
 .landing-root[data-phase="ready"] .landing-hero-left,
 .landing-root[data-phase="ready"] .landing-hero-right {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .landing-root[data-phase="loading"] {
@@ -263,6 +275,46 @@
 .landing-cta-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 30px rgba(240, 229, 200, 0.4);
+}
+
+.landing-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.landing-module-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  text-decoration: none;
+  border: 1px solid var(--color-paper);
+  background: var(--color-paper);
+  color: var(--color-night);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.landing-module-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(240, 229, 200, 0.35);
+}
+
+.landing-module-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.landing-module-cta-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .landing-telemetry {
@@ -344,6 +396,25 @@
     display: none;
   }
   .landing-hero-left {
-    max-width: min(92vw, 460px);
+    left: 20px;
+    right: 20px;
+    max-width: none;
+    bottom: 24px;
+    max-height: 56vh;
+    text-align: center;
+  }
+  .landing-module-grid {
+    margin-left: auto;
+    margin-right: auto;
+    grid-template-columns: 1fr;
+    max-width: 280px;
+  }
+  .landing-module-cta {
+    align-items: center;
+    text-align: center;
+  }
+  .landing-module-cta-row {
+    justify-content: center;
+    gap: 8px;
   }
 }

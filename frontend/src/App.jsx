@@ -16,7 +16,7 @@ function RouteFallback({ label }) {
 
 export default function App() {
   return (
-    <div className="h-full min-h-0 w-full">
+    <div className="min-h-screen w-full">
       <BrowserRouter>
         <Routes>
           <Route

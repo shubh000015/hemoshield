@@ -11,9 +11,10 @@ try:
 except ImportError:
     librosa = None
 
+from audio_io import load_mono_16k
 from mfcc_gnb_xtractnet import ensure_bundle, load_bundle, predict_xtractnet
 
-AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac", ".aac", ".opus", ".mpeg", ".mpga"}
+AUDIO_EXT = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac", ".aac", ".opus", ".mpeg", ".mpga", ".mp4", ".weba"}
 
 
 @dataclass
@@ -36,19 +37,9 @@ class VoiceVerdict:
         }
 
 
-def _load_audio(path: Path, target_sr: int = 16_000) -> tuple[np.ndarray, int]:
-    if librosa is None:
-        raise RuntimeError("librosa_not_installed")
-    y, sr = librosa.load(str(path), sr=target_sr, mono=True)
-    if y.size < int(0.35 * sr):
-        raise ValueError("audio_too_short")
-    peak = np.max(np.abs(y))
-    if peak > 1e-6:
-        y = y / peak
-    return y.astype(np.float32), sr
-
-
 def _heuristic_overlay(y: np.ndarray, sr: int) -> tuple[float, dict[str, float]]:
+    if librosa is None:
+        return 0.5, {}
     """Lightweight prosody cues blended with XtractNet (does not replace the model)."""
     mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=20)
     d_mfcc = librosa.feature.delta(mfcc)
@@ -74,12 +65,18 @@ def _heuristic_overlay(y: np.ndarray, sr: int) -> tuple[float, dict[str, float]]
 
 def analyze_voice_file(path: Path) -> dict[str, Any]:
     try:
-        y, sr = _load_audio(path)
+        y, sr = load_mono_16k(path)
     except Exception as exc:
-        code = str(exc)
-        if code in {"audio_too_short", "librosa_not_installed"}:
+        code = str(exc).split(":")[0] if exc else "load_failed"
+        known = {
+            "audio_too_short",
+            "librosa_not_installed",
+            "ffmpeg_required_for_webm",
+            "ffmpeg_decode_failed",
+        }
+        if any(code.startswith(k) for k in known):
             return VoiceVerdict("INCONCLUSIVE", 0.0, 0.5, {}, [code]).as_dict() | {"error": code}
-        return VoiceVerdict("INCONCLUSIVE", 0.0, 0.5, {}, ["load_failed"]).as_dict() | {"error": "load_failed"}
+        return VoiceVerdict("INCONCLUSIVE", 0.0, 0.5, {}, ["load_failed"]).as_dict() | {"error": "load_failed", "detail": str(exc)[:200]}
 
     notes: list[str] = ["MFCC-GNB XtractNet primary scorer"]
     duration = float(len(y)) / sr
