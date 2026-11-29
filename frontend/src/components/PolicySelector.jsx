@@ -8,7 +8,7 @@ const POLICIES = [
 export default function PolicySelector({ value, onChange }) {
   return (
     <div className="panel p-4">
-      <div className="mb-2 text-[10px] font-medium text-zinc-300">Verification policy</div>
+      <div className="mb-2 text-xs font-medium text-zinc-200">Verification policy</div>
       <div className="grid grid-cols-2 gap-1.5">
         {POLICIES.map((p) => (
           <button

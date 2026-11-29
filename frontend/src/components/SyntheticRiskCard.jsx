@@ -49,8 +49,7 @@ export default function SyntheticRiskCard({ verdict, antispoof, deepfake, pairs,
   return (
     <div className="panel flex flex-col gap-4 p-5">
       <div>
-        <h3 className="text-sm font-medium tracking-normal text-white">Synthetic & Liveness Analysis Engine</h3>
-        <p className="mt-0.5 text-[11px] text-zinc-500">MiniFASNet PAD + policy fusion + rPPG cross-check</p>
+        <h3 className="text-sm font-medium tracking-normal text-white">Synthetic &amp; Liveness Analysis Engine</h3>
       </div>
       <div className="panel-inset grid grid-cols-1 items-center gap-4 p-4 sm:grid-cols-12">
         <div className="flex items-center gap-4 sm:col-span-7">

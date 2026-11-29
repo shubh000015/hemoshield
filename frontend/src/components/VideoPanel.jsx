@@ -1,20 +1,8 @@
 import { useRef } from "react";
-import { Camera, Pause, Play, Upload, Zap } from "lucide-react";
+import { Camera, Upload, Zap } from "lucide-react";
 import StatusBadge from "./StatusBadge.jsx";
-import RoiFrequencyCards from "./RoiFrequencyCards.jsx";
-import ForensicLog from "./ForensicLog.jsx";
 
-export default function VideoPanel({
-  data,
-  connected,
-  mode,
-  fileName,
-  onLive,
-  onUpload,
-  onFlash,
-  timeline,
-  onClearLog,
-}) {
+export default function VideoPanel({ data, connected, mode, fileName, onLive, onUpload, onFlash }) {
   const inputRef = useRef(null);
   const frame = data.frame ? `data:image/jpeg;base64,${data.frame}` : null;
   const q = data.quality || {};
@@ -51,12 +39,9 @@ export default function VideoPanel({
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
               <p className="text-sm font-medium text-white">Camera access required</p>
-              <p className="max-w-sm text-xs leading-relaxed text-zinc-400">
-                Optical frames are evaluated for subcutaneous hemodynamics; use live webcam or upload a test clip.
-              </p>
+              <p className="max-w-sm text-xs leading-relaxed text-zinc-400">Enable your webcam or upload a clip to start deepfake analysis.</p>
             </div>
           )}
-          <div className="scanlines absolute inset-0" />
           <div className="scan-beam pointer-events-none absolute left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
           <div className="absolute bottom-3 left-3 right-3">
             <StatusBadge verdict={data.verdict} face={data.face_detected} />
@@ -73,10 +58,10 @@ export default function VideoPanel({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-surface-bar p-2.5">
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={onLive} className="btn-ghost flex items-center gap-1.5">
-              <Camera size={14} /> Live webcam
+              <Camera size={14} /> Camera source
             </button>
             <button type="button" onClick={() => inputRef.current?.click()} className="btn-ghost flex items-center gap-1.5">
-              <Upload size={14} /> Upload test video
+              <Upload size={14} /> Upload clip
             </button>
             <input
               ref={inputRef}
@@ -89,8 +74,11 @@ export default function VideoPanel({
                 e.target.value = "";
               }}
             />
-            <span className={`btn-ghost flex items-center gap-1 ${connected ? "text-verified" : "text-alert"}`}>
-              {connected ? <Play size={14} /> : <Pause size={14} />}
+            <span
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                connected ? "border-verified/30 text-verified" : "border-white/10 text-muted"
+              }`}
+            >
               {connected ? "Scan active" : "Paused"}
             </span>
           </div>
@@ -102,9 +90,6 @@ export default function VideoPanel({
           <div className="border-t border-white/10 px-3 py-1.5 font-mono text-[10px] text-zinc-500">Source: {fileName}</div>
         ) : null}
       </div>
-
-      <RoiFrequencyCards bpm={data.bpm} pairs={data.pairs} />
-      <ForensicLog timeline={timeline} onClear={onClearLog} />
     </section>
   );
 }

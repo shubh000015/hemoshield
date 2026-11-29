@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ShieldCheck, Video, Volume2 } from "lucide-react";
 import BotanicalHeroStage from "../landing/BotanicalHeroStage.jsx";
 import "../landing/landing.css";
-
-const INDICATORS = [
-  { name: "Video Identity Authentication", icon: Video },
-  { name: "AI Audio Verification", icon: Volume2 },
-  { name: "Intelligent Threat Detection", icon: ShieldCheck },
-];
 
 const MODULES = [
   { to: "/verify", label: "Deepfake Detection", icon: "face_retouching_natural", arrow: "arrow_forward" },
@@ -96,20 +89,6 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
-
-        <aside className="landing-hero-right">
-          <div className="landing-telemetry">
-            <div className="landing-telemetry-title">Unified Digital Trust</div>
-            {INDICATORS.map(({ name, icon: Icon }) => (
-              <div key={name} className="landing-indicator">
-                <div className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] border border-[rgba(201,212,184,0.2)] bg-[rgba(201,212,184,0.08)] text-[#c9d4b8]">
-                  <Icon size={15} />
-                </div>
-                <div className="landing-indicator-name">{name}</div>
-              </div>
-            ))}
-          </div>
-        </aside>
       </main>
     </div>
   );

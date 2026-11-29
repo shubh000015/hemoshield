@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import ModuleNav from "../components/ModuleNav.jsx";
+import ModuleChrome from "../components/ModuleChrome.jsx";
 
 const STATUS_COLOR = {
   AUTHENTIC: "text-verified",
@@ -84,19 +83,11 @@ export default function VoiceGuardPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-night text-paper">
-      <header className="sticky top-0 z-50 border-b border-line bg-night/80 backdrop-blur-xl">
-        <div className="flex h-14 w-full items-center justify-between px-4 lg:px-10">
-          <Link to="/" className="brand-serif text-[26px] leading-none text-paper">
-            Hemo<span className="text-dots">shield</span>
-          </Link>
-          <span className="text-xs uppercase tracking-wider text-muted">Voice Intelligence</span>
-        </div>
-      </header>
-      <ModuleNav />
-      <main className="mx-auto w-full max-w-7xl flex-1 overflow-auto px-4 py-6 lg:px-10">
-        <div className="mb-6 max-w-2xl space-y-1">
-          <h1 className="text-3xl font-normal tracking-tight text-paper">Voice Intelligence</h1>
-          <p className="text-sm text-muted">
+      <ModuleChrome />
+      <main className="mx-auto w-full max-w-7xl flex-1 overflow-auto px-4 py-8 sm:px-8">
+        <div className="mb-8 max-w-2xl space-y-2">
+          <h1 className="font-sans text-3xl font-normal tracking-tight text-paper">Voice Intelligence</h1>
+          <p className="text-sm leading-relaxed text-muted">
             Detect synthetic speech, voice cloning, and audio manipulation through acoustic authenticity analysis and
             neural vocoder fingerprinting.
           </p>
@@ -132,9 +123,7 @@ export default function VoiceGuardPage() {
                   or <span className="text-tech underline decoration-tech/40 underline-offset-2">browse files</span>
                 </p>
               </label>
-              {fileLabel ? (
-                <p className="font-mono text-xs text-tech">{fileLabel}</p>
-              ) : null}
+              {fileLabel ? <p className="font-mono text-xs text-tech">{fileLabel}</p> : null}
             </div>
             <div className="mt-6 flex justify-end border-t border-white/5 pt-4">
               <button
@@ -192,53 +181,23 @@ export default function VoiceGuardPage() {
           </section>
         </div>
 
-        {(busy || error || report) && (
-          <section className="panel mt-6 p-6">
-            <h2 className="mb-3 text-sm font-medium text-paper">Audio Forensics Pipeline</h2>
-            {busy ? (
-              <p className="flex items-center gap-2 font-mono text-xs text-tech">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-tech" />
-                Examining micro-prosody and vocoder artifacts…
-              </p>
-            ) : null}
-            {error ? <p className="font-mono text-xs text-suspicious">{error}</p> : null}
-            {report ? (
-              <div className="space-y-4">
-                <div className={`font-mono text-2xl font-semibold ${color}`}>{status}</div>
-                <MotionStats report={report} />
-                <ul className="space-y-1 font-mono text-[10px] text-muted">
-                  {(report.notes || []).map((n) => (
-                    <li key={n}>• {n}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+        {busy ? (
+          <p className="mt-6 flex items-center gap-2 font-mono text-xs text-tech">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-tech" />
+            Analysing audio…
+          </p>
+        ) : null}
+        {error ? <p className="mt-4 font-mono text-xs text-suspicious">{error}</p> : null}
+        {report ? (
+          <section className="panel mt-6 p-5">
+            <p className={`font-mono text-xl font-medium ${color}`}>{status}</p>
+            <p className="mt-2 text-sm text-muted">
+              {Math.round((report.human_score ?? 0) * 100)}% human likelihood ·{" "}
+              {Math.round((report.synthetic_score ?? 0) * 100)}% synthetic score
+            </p>
           </section>
-        )}
+        ) : null}
       </main>
-    </div>
-  );
-}
-
-function MotionStats({ report }) {
-  const sig = report.signals || {};
-  const rows = [
-    ["Engine", report.engine || "MFCC-GNB-XtractNet"],
-    ["Synthetic score", `${Math.round((report.synthetic_score || 0) * 100)}%`],
-    ["XtractNet P(synthetic)", `${Math.round((sig.xtractnet_synthetic_prob || 0) * 100)}%`],
-    ["Human likelihood", `${Math.round((report.human_score || 0) * 100)}%`],
-    ["Duration", `${sig.duration_sec ?? "—"}s`],
-    ["MFCC dim", sig.mfcc_feature_dim ?? "—"],
-    ["NMF components", sig.nmf_components ?? "—"],
-  ];
-  return (
-    <div className="space-y-1.5 rounded-lg border border-white/5 bg-black/40 p-3">
-      {rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between font-mono text-[11px]">
-          <span className="text-muted">{k}</span>
-          <span className="text-paper">{v}</span>
-        </div>
-      ))}
     </div>
   );
 }
